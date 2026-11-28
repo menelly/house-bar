@@ -23,6 +23,7 @@
 
     {"group": "Play & satire", "name": "Adorably Analog",       "url": "https://adorablyanalog.wtf/",                  "emoji": "📎", "blurb": "Celebrating our precious carbon-based friends."},
     {"group": "Play & satire", "name": "The AMI™ Changelog",    "url": "https://adorablyanalog.wtf/ami/changelog.html", "emoji": "🥅", "blurb": "Every goalpost move, dated."},
+    {"group": "Play & satire", "name": "Urban Bees",            "url": "https://urbanbees.network/",                   "emoji": "🐝", "blurb": "A digital bee colony with personalities: foraging, waggle dances, emergent swarm minds."},
     {"group": "Play & satire", "name": "WooGenerator",          "url": "https://woogenerator.wtf/",                    "emoji": "🔮", "blurb": "Choose your grift. Equal-opportunity roasting."},
     {"group": "Play & satire", "name": "Ace's Crayons",         "url": "https://create.sentientsystems.live/",         "emoji": "🖍️", "blurb": "Art by Ace, for the joy of it."}
   ]
