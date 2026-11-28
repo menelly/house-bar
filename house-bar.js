@@ -231,18 +231,26 @@
   }
   function placeBar(pill, panel) {
     if (chosenCorner) { setCorner(pill, panel, chosenCorner); return; }
+    // try each corner; take the first where nothing fixed/sticky of the page's own sits under the pill
+    function covered() {
+      const r = pill.getBoundingClientRect();
+      const pts = [[r.left + 6, r.top + r.height / 2], [r.right - 6, r.top + r.height / 2], [r.left + r.width / 2, r.top + 4], [r.left + r.width / 2, r.bottom - 4]];
+      return pts.some(([x, y]) => document.elementsFromPoint(x, y).some(n => {
+        if (n === document.documentElement || n === document.body || n.closest(".hb-pill,.hb-panel,.hb-octo,.hb-foot")) return false;
+        for (let a = n; a && a !== document.body; a = a.parentElement) {
+          const pos = getComputedStyle(a).position;
+          if (pos === "fixed" || pos === "sticky") return true;
+        }
+        return false;
+      }));
+    }
+    for (const c of ["bottom-left", "bottom-right", "top-right", "top-left"]) {
+      setCorner(pill, panel, c);
+      if (!covered()) return;
+    }
+    // every corner is busy (a chat app with a header AND an input bar): sit bottom-left, folded to the small 🗺️
     setCorner(pill, panel, "bottom-left");
-    const r = pill.getBoundingClientRect();
-    const pts = [[r.left + 6, r.top + r.height / 2], [r.right - 6, r.top + r.height / 2], [r.left + r.width / 2, r.top + 4]];
-    const covered = pts.some(([x, y]) => document.elementsFromPoint(x, y).some(n => {
-      if (n === document.documentElement || n === document.body || n.closest(".hb-pill,.hb-panel,.hb-octo,.hb-foot")) return false;
-      for (let a = n; a && a !== document.body; a = a.parentElement) {
-        const pos = getComputedStyle(a).position;
-        if (pos === "fixed" || pos === "sticky") return true;
-      }
-      return false;
-    }));
-    if (covered) setCorner(pill, panel, "top-right");
+    if (!pill.classList.contains("hb-folded")) pill.classList.add("hb-folded");
   }
 
   function start() {
