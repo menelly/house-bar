@@ -79,7 +79,10 @@
     .hb-foot.hb-foot-merged{color:inherit}
     .hb-foot.hb-foot-merged a{color:inherit;text-decoration:underline}
     .hb-foot.hb-foot-merged .hb-foot-h,.hb-foot.hb-foot-merged .hb-foot-note{opacity:1}
-    .hb-foot-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;max-width:1100px;margin:0 auto}
+    /* 📱 a page's own nav{display:flex} (Chaos Command's top bar) leaked into our footer <nav> and stretched the grid to
+       4 x 180px = 768px on a 390px phone. Our nav is a plain block, and a column may shrink below 180px if the screen is that small. (arm, 2026-11-28) */
+    .hb-foot > nav{display:block !important;width:auto !important;min-width:0;padding:0;margin:0;position:static;background:none;border:0;box-shadow:none}
+    .hb-foot-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:16px;max-width:1100px;min-width:0;margin:0 auto}
     .hb-foot .hb-foot-h{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:0 0 6px}
     .hb-foot-note{max-width:1100px;margin:14px auto 0;opacity:.7;font-size:12px}
     .hb-octo{position:fixed;right:16px;bottom:16px;width:150px;z-index:2147483001;pointer-events:none}
