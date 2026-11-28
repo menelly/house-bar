@@ -96,6 +96,20 @@
     html.hb-declaude .hb-foot{background:var(--dc-foot) !important}
     html.hb-declaude .hb-foot *{color:var(--dc-fg) !important}
     html.hb-declaude .hb-foot a{color:var(--dc-link) !important}
+    /* 🔲 controls must STAND OUT in boring mode too (Ren 13:19: "doesn't highlight the boxes in any way in either version"):
+       fields get their own fill and a strong border, buttons a fill, the chosen option is inverted, focus gets a thick ring */
+    html.hb-declaude{--dc-field:#efe5d8;--dc-btn:#c9b79f;--dc-btn-hover:#bba68a;--dc-strong:#6e5843;--dc-sel-bg:#4a3626;--dc-sel-fg:#fff7ec}
+    html.hb-declaude.hb-dark{--dc-field:#2b2017;--dc-btn:#3a2c1f;--dc-btn-hover:#4a3827;--dc-strong:#a48a6f;--dc-sel-bg:#e2c49c;--dc-sel-fg:#1e150e}
+    html.hb-declaude.hb-has-bar body :is(input:not([type=checkbox]):not([type=radio]),textarea,select):not(.hb-pill *):not(.hb-panel *){
+      background-color:var(--dc-field) !important;border:2px solid var(--dc-strong) !important;color:var(--dc-fg) !important}
+    html.hb-declaude.hb-has-bar body :is(button,[role=button],[role=radio],[role=option],[role=tab],label:has(> input)):not(.hb-pill *):not(.hb-panel *){
+      background-color:var(--dc-btn) !important;border:2px solid var(--dc-strong) !important;color:var(--dc-fg) !important}
+    html.hb-declaude.hb-has-bar body :is(button,[role=button],[role=radio],[role=option],[role=tab]):not(.hb-pill *):not(.hb-panel *):hover{background-color:var(--dc-btn-hover) !important}
+    html.hb-declaude.hb-has-bar body :is([aria-pressed=true],[aria-checked=true],[aria-selected=true],[data-state=on],[data-state=checked],[data-state=active],.selected,.active,.is-selected,label:has(> input:checked)):not(.hb-pill *):not(.hb-panel *),
+    html.hb-declaude.hb-has-bar body :is([aria-pressed=true],[aria-checked=true],[aria-selected=true],[data-state=on],[data-state=checked],.selected,.is-selected,label:has(> input:checked)):not(.hb-pill *):not(.hb-panel *) *{
+      background-color:var(--dc-sel-bg) !important;color:var(--dc-sel-fg) !important;border-color:var(--dc-sel-bg) !important}
+    html.hb-declaude.hb-has-bar body :focus-visible{outline:3px solid var(--dc-link) !important;outline-offset:2px !important}
+    html.hb-declaude.hb-has-bar body ::placeholder{color:var(--dc-strong) !important;opacity:1}
     html.hb-declaude .hb-pill{background:var(--dc-pill);color:var(--dc-fg);border-color:var(--dc-line);border-radius:0}
     html.hb-declaude .hb-pill button{border-radius:0}
     html.hb-declaude .hb-pill button[aria-pressed="true"]{background:var(--dc-on);color:#fff}
