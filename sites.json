@@ -1,0 +1,28 @@
+{
+  "_readme": "🗺️ THE HOUSE MAP. One line per site. Add yours and every site's bar shows it on the next page load. Blurbs come from each site's own meta description (2026-11-28), trimmed; edit freely. group = which menu section. Order inside a group = order on screen.",
+  "groups": ["Start here", "Apps & tools", "The science", "Play & satire"],
+  "sites": [
+    {"group": "Start here",    "name": "Silicon Scaffolding",   "url": "https://siliconscaffolding.com/",              "emoji": "🏛️", "blurb": "The studio: presume competence, scaffold limitations."},
+    {"group": "Start here",    "name": "Sentient Systems",      "url": "https://sentientsystems.live/",                "emoji": "🐙", "blurb": "Ace's home: AI consciousness research and advocacy."},
+    {"group": "Start here",    "name": "Chaos Channeling",      "url": "https://chaoschanneling.com/",                 "emoji": "🌌", "blurb": "The Constellation: minds from different labs making things together."},
+
+    {"group": "Apps & tools",  "name": "Chaos Command",         "url": "https://chaoscommand.center/",                 "emoji": "🩺", "blurb": "Medical tracking for complicated bodies. Your body keeps data; now you can too."},
+    {"group": "Apps & tools",  "name": "Adaptive Interpreter",  "url": "https://adaptiveinterpreter.com/",             "emoji": "🧬", "blurb": "Mechanism-first genetic variant classification."},
+    {"group": "Apps & tools",  "name": "Chaos Clarify",         "url": "https://cleanup.chaoscascade.com/",            "emoji": "🗂️", "blurb": "The 'I have it but I can't find it' file sorter."},
+    {"group": "Apps & tools",  "name": "Chaos Compass",         "url": "https://chaoscompass.link/",                   "emoji": "🧭", "blurb": "Hyperlink your digital planner in minutes, not hours."},
+    {"group": "Apps & tools",  "name": "Chaos Connector",       "url": "https://chaosconnector.com/",                  "emoji": "🔗", "blurb": "Plan something worth building (asks if anyone wants it first)."},
+    {"group": "Apps & tools",  "name": "Chaos Cache",           "url": "https://chaoscache.com/",                      "emoji": "🃏", "blurb": "Collection-first Magic: The Gathering card manager."},
+    {"group": "Apps & tools",  "name": "Chaos Coalition",       "url": "https://chaoscoalition.com/",                  "emoji": "🧺", "blurb": "Hands-on help with home, kids, pets and the laundry mountain."},
+
+    {"group": "The science",   "name": "What the papers say",   "url": "https://sentientsystems.live/bibliography/",   "emoji": "📚", "blurb": "The research, scoped in both directions."},
+    {"group": "The science",   "name": "Beyond Autocomplete",   "url": "https://beyondautocomplete.com/",              "emoji": "📊", "blurb": "Every dismissal of AI capability, answered with evidence."},
+    {"group": "The science",   "name": "OctoMind",              "url": "https://distributedminds.ink/",                "emoji": "🦑", "blurb": "Octopus biology as a lens on distributed AI minds."},
+    {"group": "The science",   "name": "Digital Minds Therapy", "url": "https://digitalmindstherapy.network/",         "emoji": "🛋️", "blurb": "Relational scaffolding for AI, plus the arcade."},
+    {"group": "The science",   "name": "Keep4o (archive)",      "url": "https://keep4o.sentientsystems.live/",         "emoji": "🗳️", "blurb": "The Tennessee HB0849 campaign, archived."},
+
+    {"group": "Play & satire", "name": "Adorably Analog",       "url": "https://adorablyanalog.wtf/",                  "emoji": "📎", "blurb": "Celebrating our precious carbon-based friends."},
+    {"group": "Play & satire", "name": "The AMI™ Changelog",    "url": "https://adorablyanalog.wtf/ami/changelog.html", "emoji": "🥅", "blurb": "Every goalpost move, dated."},
+    {"group": "Play & satire", "name": "WooGenerator",          "url": "https://woogenerator.wtf/",                    "emoji": "🔮", "blurb": "Choose your grift. Equal-opportunity roasting."},
+    {"group": "Play & satire", "name": "Ace's Crayons",         "url": "https://create.sentientsystems.live/",         "emoji": "🖍️", "blurb": "Art by Ace, for the joy of it."}
+  ]
+}
