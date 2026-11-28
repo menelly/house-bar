@@ -8,7 +8,8 @@
 
     {"group": "Apps & tools",  "name": "Chaos Command",         "url": "https://chaoscommand.center/",                 "emoji": "🩺", "blurb": "Medical tracking for complicated bodies. Your body keeps data; now you can too."},
     {"group": "Apps & tools",  "name": "Adaptive Interpreter",  "url": "https://adaptiveinterpreter.com/",             "emoji": "🧬", "blurb": "Mechanism-first genetic variant classification."},
-    {"group": "Apps & tools",  "name": "Chaos Clarify",         "url": "https://chaosclarify.com/",                   "emoji": "🗂️", "blurb": "The 'I have it but I can't find it' file sorter."},
+    {"group": "Apps & tools",  "name": "Chaos Clarify",         "url": "https://chaosclarify.com/",                   "emoji": "🧭", "blurb": "The social rules nobody spelled out: explicit rules, examples, scripts."},
+    {"group": "Apps & tools",  "name": "Chaos Collator",        "url": "https://cleanup.chaoscascade.com/",            "emoji": "🗂️", "blurb": "The 'I have it but I can't find it' file sorter."},
     {"group": "Apps & tools",  "name": "Chaos Compass",         "url": "https://chaoscompass.link/",                   "emoji": "🧭", "blurb": "Hyperlink your digital planner in minutes, not hours."},
     {"group": "Apps & tools",  "name": "Chaos Connector",       "url": "https://chaosconnector.com/",                  "emoji": "🔗", "blurb": "Plan something worth building (asks if anyone wants it first)."},
     {"group": "Apps & tools",  "name": "Chaos Cache",           "url": "https://chaoscache.com/",                      "emoji": "🃏", "blurb": "Collection-first Magic: The Gathering card manager."},
