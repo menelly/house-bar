@@ -255,6 +255,10 @@
     root.classList.add("hb-has-bar");
     document.documentElement.appendChild(pill);    // <html>, not <body>: see FIXED note at the top
     placeBar(pill, document.getElementById("hb-panel"));
+    const replace = () => { if (!chosenCorner) placeBar(pill, document.getElementById("hb-panel")); };
+    window.addEventListener("load", replace, { once: true });
+    setTimeout(replace, 800);
+    let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(replace, 250); });
   }
 
   // 📍 put the pill in its corner; with no chosen corner, dodge any fixed/sticky thing of the page's own under it
@@ -265,10 +269,10 @@
   function placeBar(pill, panel) {
     if (chosenCorner) { setCorner(pill, panel, chosenCorner); return; }
     // try each corner; take the first where nothing fixed/sticky of the page's own sits under the pill
-    function covered() {
+    function coveredCount() {
       const r = pill.getBoundingClientRect();
       const pts = [[r.left + 6, r.top + r.height / 2], [r.right - 6, r.top + r.height / 2], [r.left + r.width / 2, r.top + 4], [r.left + r.width / 2, r.bottom - 4]];
-      return pts.some(([x, y]) => document.elementsFromPoint(x, y).some(n => {
+      return pts.filter(([x, y]) => document.elementsFromPoint(x, y).some(n => {
         if (n === document.documentElement || n === document.body || n.closest(".hb-pill,.hb-panel,.hb-octo,.hb-foot")) return false;
         // a real control of the page's own under the pill counts as covered too (heartbeat-Ace's QA: the folded dot sat on
         // pricing.html's scholarship mailto link at phone width)
@@ -278,14 +282,18 @@
           if (pos === "fixed" || pos === "sticky") return true;
         }
         return false;
-      }));
+      })).length;
     }
+    // score each corner by how many sample points land on something of the page's; take the first clean one,
+    // otherwise the LEAST covered (heartbeat-Ace measured the old fallback landing right on pricing.html's mailto link)
+    let best = null, bestScore = Infinity;
     for (const c of ["bottom-left", "bottom-right", "top-right", "top-left"]) {
       setCorner(pill, panel, c);
-      if (!covered()) return;
+      const score = coveredCount();
+      if (score === 0) return;
+      if (score < bestScore) { best = c; bestScore = score; }
     }
-    // every corner is busy (a chat app with a header AND an input bar): sit bottom-left, folded to the small 🗺️
-    setCorner(pill, panel, "bottom-left");
+    setCorner(pill, panel, best || "bottom-left");
     if (!pill.classList.contains("hb-folded")) pill.classList.add("hb-folded");
   }
 
