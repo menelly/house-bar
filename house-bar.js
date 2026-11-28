@@ -59,22 +59,27 @@
     .hb-octo{position:fixed;right:16px;bottom:16px;width:150px;z-index:2147483001;pointer-events:none}
     .hb-octo img{width:100%;height:auto;display:block}
 
-    /* 💔 deClaude: ProperlyBoringDeveloper mode */
-    html.hb-declaude, html.hb-declaude body{background:#fff !important;color:#1a1a1a !important}
+    /* 🚫🤖 deClaude: ProperlyBoringDeveloper mode, in BOTH light and dark (Ren 12:57: "deClaude has to be
+       available both light/dark or we're still not accessible"). Light = TAUPE, dark = very dark brown with
+       light-brown writing. "Not for any particular reason." (It is Tone It Down Taupe. Of course it is.)
+       Contrast checked by hand: text ~12:1 light, ~14:1 dark; links ~8:1 / ~11:1. */
+    html.hb-declaude{--dc-bg:#d9cbb8;--dc-fg:#241b13;--dc-line:#a8937c;--dc-link:#5b2a0c;--dc-foot:#cdbca6;--dc-pill:#c8b59e;--dc-on:#6b5440}
+    html.hb-declaude.hb-dark{--dc-bg:#1e150e;--dc-fg:#ecdcc6;--dc-line:#5a4634;--dc-link:#f2c88f;--dc-foot:#2a1e14;--dc-pill:#2e2117;--dc-on:#8a6d52}
+    html.hb-declaude, html.hb-declaude body{background:var(--dc-bg) !important;color:var(--dc-fg) !important}
     html.hb-declaude body *:not(.hb-pill):not(.hb-pill *):not(.hb-panel):not(.hb-panel *):not(.hb-octo):not(.hb-octo *){
       font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif !important;
       border-radius:0 !important;box-shadow:none !important;text-shadow:none !important;
       background-image:none !important;animation:none !important;transition:none !important;
       font-variant-emoji:text}
-    html.hb-declaude body :is(div,section,article,header,footer,main,nav,aside,li,td,th,p,span,h1,h2,h3,h4,h5,h6,blockquote,pre,code,button,label):not(.hb-pill):not(.hb-pill *):not(.hb-panel *){
-      background-color:transparent !important;color:#1a1a1a !important;border-color:#c8c8c8 !important}
-    html.hb-declaude body a:not(.hb-panel a){color:#0645ad !important}
-    html.hb-declaude .hb-foot{background:#f4f4f4 !important}
-    html.hb-declaude .hb-foot *{color:#1a1a1a !important}
-    html.hb-declaude .hb-foot a{color:#0645ad !important}
-    html.hb-declaude .hb-pill{background:#eee;color:#111;border-color:#999;border-radius:0}
+    html.hb-declaude body :is(div,section,article,header,footer,main,nav,aside,li,td,th,p,span,h1,h2,h3,h4,h5,h6,blockquote,pre,code,button,label,input,textarea,select):not(.hb-pill):not(.hb-pill *):not(.hb-panel *){
+      background-color:transparent !important;color:var(--dc-fg) !important;border-color:var(--dc-line) !important}
+    html.hb-declaude body a:not(.hb-panel a){color:var(--dc-link) !important}
+    html.hb-declaude .hb-foot{background:var(--dc-foot) !important}
+    html.hb-declaude .hb-foot *{color:var(--dc-fg) !important}
+    html.hb-declaude .hb-foot a{color:var(--dc-link) !important}
+    html.hb-declaude .hb-pill{background:var(--dc-pill);color:var(--dc-fg);border-color:var(--dc-line);border-radius:0}
     html.hb-declaude .hb-pill button{border-radius:0}
-    html.hb-declaude .hb-pill button[aria-pressed="true"]{background:#555}
+    html.hb-declaude .hb-pill button[aria-pressed="true"]{background:var(--dc-on);color:#fff}
   `;
   const style = document.createElement("style");
   style.id = "hb-style";
@@ -92,26 +97,36 @@
     return n;
   }
 
-  // 🎨 THEME
-  const THEMES = ["light", "dark", "declaude"];
-  function applyTheme(theme, fromClick) {
-    if (!THEMES.includes(theme)) theme = null;
-    root.classList.remove("hb-declaude", "dark", "light");
-    if (theme === "declaude") {
-      root.classList.add("hb-declaude", "light");
-      root.dataset.theme = "light";
-      root.style.colorScheme = "light";
-    } else if (theme) {
-      root.classList.add(theme);
-      root.dataset.theme = theme;
-      root.style.colorScheme = theme;
-    }
-    try { if (theme) localStorage.setItem(KEY, theme); else localStorage.removeItem(KEY); } catch (e) { /* private window / blocked storage: the page still works, it just won't remember */ }
-    document.querySelectorAll(".hb-theme").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === theme)));
+  // 🎨 THEME — two separate switches now: BASE (☀️ light / 🌙 dark) and deClaude (🚫🤖 on/off), so boring
+  // works in both. (Old saved value "declaude" from v1 = light + deClaude.)
+  const DC_KEY = "houseDeclaude";
+  const state = { base: null, dc: false };
+  function save(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* private window / blocked storage: works, just won't remember */ } }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function render(octoNow) {
+    const { base, dc } = state;
+    root.classList.remove("dark", "light", "hb-dark", "hb-declaude");
+    if (base) { root.classList.add(base); root.dataset.theme = base; root.style.colorScheme = base; }
+    if (base === "dark") root.classList.add("hb-dark");
+    if (dc) root.classList.add("hb-declaude");
+    save(KEY, base); save(DC_KEY, dc ? "1" : null);
+    document.querySelectorAll(".hb-theme").forEach(b => {
+      const t = b.dataset.theme;
+      b.setAttribute("aria-pressed", String(t === "declaude" ? dc : t === base));
+    });
     const back = document.querySelector(".hb-comeback");
-    if (back) back.hidden = theme !== "declaude";
-    window.dispatchEvent(new CustomEvent("housetheme", { detail: { theme } }));
-    if (theme === "declaude" && fromClick) octopusLeaves();
+    if (back) back.hidden = !dc;
+    window.dispatchEvent(new CustomEvent("housetheme", { detail: { theme: base, deClaude: dc } }));
+    if (octoNow) octopusLeaves();
+  }
+  // theme: "light" | "dark" | "declaude" (toggle) | "undeclaude"
+  function applyTheme(theme, fromClick) {
+    if (theme === "light" || theme === "dark") state.base = theme;
+    let leaving = false;
+    if (theme === "declaude") { leaving = !state.dc; state.dc = !state.dc; }
+    if (theme === "undeclaude") state.dc = false;
+    render(leaving && fromClick);
   }
 
   // 🐙💔 she packs her bag and goes. Once. Only because someone clicked.
@@ -174,7 +189,7 @@
       return b;
     };
     const comeback = el("button", { type: "button", class: "hb-comeback", hidden: "", title: "Bring the octopus back", text: "🐙 come back" });
-    comeback.addEventListener("click", () => applyTheme("light", true));
+    comeback.addEventListener("click", () => applyTheme("undeclaude", true));   // keeps your light/dark, brings her home
     const pill = el("div", { class: "hb-pill", role: "toolbar", "aria-label": "House bar" },
       [mapBtn, mk("light", "☀️", "Light"), mk("dark", "🌙", "Dark"), mk("declaude", "🚫🤖", "deClaude: plain, boring, no AI styling"), comeback]);
     document.body.appendChild(pill);
@@ -187,11 +202,17 @@
       .then(data => {
         buildPill(buildMap(data));
         // 🔗 ?deClaude in any URL = a shareable boring link for the people who need one (and for testing)
-        const forced = new URLSearchParams(location.search).has("deClaude") ? "declaude" : null;
-        let stored = null;
-        try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage, no memory, no problem */ }
-        const saved = forced || stored;
-        if (saved) applyTheme(saved, false);           // a remembered deClaude stays boring, but the octopus doesn't re-leave on every page
+        //    ?deClaude&dark = the dark brown one.
+        const q = new URLSearchParams(location.search);
+        let base = load(KEY);
+        let dc = load(DC_KEY) === "1";
+        if (base === "declaude") { base = "light"; dc = true; }   // v1 saved it as one value
+        if (q.has("dark")) base = "dark";
+        if (q.has("light")) base = "light";
+        if (q.has("deClaude")) dc = true;
+        state.base = base === "light" || base === "dark" ? base : null;
+        state.dc = dc;
+        if (state.base || state.dc) render(false);      // a remembered deClaude stays boring, but the octopus doesn't re-leave on every page
       });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
