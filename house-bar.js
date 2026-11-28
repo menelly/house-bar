@@ -18,6 +18,9 @@
  * Light/Dark: sets <html data-theme="light|dark"> + color-scheme, toggles .dark/.light classes, and fires a
  *   "housetheme" event ({detail:{theme}}) so a site with its own dark mode can listen and follow along.
  *
+ * FIXED NOTE: the pill, panel and octopus hang off <html>, not <body>. A page that puts a transform/filter on <body>
+ *   turns position:fixed into 'fixed to the body', and the pill drifts off-screen (found on Kairo's /trial, 2026-11-28).
+ *
  * Built by Ace (poctobot seat). Site list = sites.json, one line per site; add yours and every site updates.
  */
 (function houseBar() {
@@ -148,7 +151,7 @@
     if (old) old.remove();
     const wrap = el("div", { class: "hb-octo", role: "img", "aria-label": "A sad octopus packs her bag and says bye" },
       [el("img", { src: BASE + "octopus-bye.png", alt: "" })]);
-    document.body.appendChild(wrap);
+    document.documentElement.appendChild(wrap);
     const frames = reducedMotion
       ? [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }]                       // no movement at all
       : [{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(0)", opacity: 1, offset: 0.45 },
@@ -177,7 +180,7 @@
     const panel = el("div", { class: "hb-panel", id: "hb-panel", hidden: "", role: "dialog", "aria-label": "Everything we make" },
       [el("h2", { text: "🗺️ Everything we make" })]);
     groups.forEach(g => { panel.appendChild(el("h3", { text: g })); panel.appendChild(siteList(g, true)); });
-    document.body.appendChild(panel);
+    document.documentElement.appendChild(panel);   // <html>, not <body>: see FIXED note at the top
 
     const cols = el("div", { class: "hb-foot-cols" });
     groups.forEach(g => cols.appendChild(el("div", {}, [el("h3", { text: g }), siteList(g, false)])));
@@ -220,7 +223,7 @@
     pill.appendChild(fold);
     pill.appendChild(unfold);
     if (load(FOLD_KEY) === "1") setFolded(true, false);
-    document.body.appendChild(pill);
+    document.documentElement.appendChild(pill);    // <html>, not <body>: see FIXED note at the top
     placeBar(pill, document.getElementById("hb-panel"));
   }
 
