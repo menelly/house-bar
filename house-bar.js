@@ -11,7 +11,7 @@
  * deClaude (Ren's idea): for people who won't read something because it's purple with rounded corners.
  *   The page goes ProperlyBoringDeveloper (system font, white, square corners, no shadows, no gradients),
  *   and a sad octopus packs her bag and leaves. "🐙 come back" brings her home.
- *   ⚠️ SEIZURE PROTOCOL: she moves ONLY when the visitor clicks deClaude, ONCE, for ~2 s, no loop.
+ *   ⚠️ SEIZURE PROTOCOL: she moves ONLY when the visitor clicks deClaude, ONCE, for ~8.8 s (a slow walk, Ren asked for 1/4 speed), no loop.
  *   If the device asks for reduced motion, she just appears and fades out without moving.
  *   Nothing in this file moves on its own. Ever.
  *
@@ -46,7 +46,9 @@
       border:1px solid #7c5cc4;border-radius:999px;padding:6px 8px;box-shadow:0 2px 10px #0006}
     .hb-pill button{font:inherit;background:none;border:1px solid transparent;color:inherit;border-radius:999px;
       padding:6px 10px;cursor:pointer;min-height:36px}
-    .hb-pill button:hover,.hb-pill button:focus-visible{border-color:#b9a2f0;outline:none}
+    .hb-pill button:hover{border-color:#b9a2f0}
+    /* ⌨️ a REAL focus ring, 3px (hedgehog #20: the old 1px border change was too thin for low vision) */
+    .hb-pill button:focus-visible{border-color:#b9a2f0;outline:3px solid #e6dbff;outline-offset:2px}
     .hb-pill button[aria-pressed="true"]{background:#7c5cc4;color:#fff}
     .hb-panel{position:fixed;left:12px;bottom:64px;z-index:2147483000;max-height:70vh;overflow:auto;width:min(420px,calc(100vw - 24px));
       background:#1d1530;color:#f3eefe;border:1px solid #7c5cc4;border-radius:14px;padding:14px 16px;
@@ -72,6 +74,11 @@
     .hb-foot{clear:both;margin-top:48px;padding:24px 16px 72px;border-top:1px solid #7c5cc455;
       font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#140f22;color:#e9e2fb}
     .hb-foot.hb-foot-merged{background:transparent;border-top:1px solid #7c5cc433;margin-top:20px;padding:18px 0 8px;font-size:13px}
+    /* 🧱 merged into a page's OWN footer → wear that footer's colours, light or dark, on every site
+       (hedgehog #3, Fable's fix: Connector's white footer made our dark-theme lilac links 1.2:1). Underline keeps links findable. */
+    .hb-foot.hb-foot-merged{color:inherit}
+    .hb-foot.hb-foot-merged a{color:inherit;text-decoration:underline}
+    .hb-foot.hb-foot-merged .hb-foot-h,.hb-foot.hb-foot-merged .hb-foot-note{opacity:1}
     .hb-foot-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;max-width:1100px;margin:0 auto}
     .hb-foot .hb-foot-h{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:0 0 6px}
     .hb-foot-note{max-width:1100px;margin:14px auto 0;opacity:.7;font-size:12px}
@@ -90,9 +97,17 @@
       border-radius:0 !important;box-shadow:none !important;text-shadow:none !important;
       background-image:none !important;animation:none !important;transition:none !important;
       font-variant-emoji:text}
-    html.hb-declaude body :is(div,section,article,header,footer,main,nav,aside,li,td,th,p,span,h1,h2,h3,h4,h5,h6,blockquote,pre,code,button,label,input,textarea,select):not(.hb-pill):not(.hb-pill *):not(.hb-panel *){
+    html.hb-declaude body :is(div,section,article,header,footer,main,nav,aside,li,td,th,p,span,h1,h2,h3,h4,h5,h6,blockquote,pre,code,button,label,input,textarea,select,
+        b,strong,em,i,small,mark,time,cite,q,abbr,sub,sup,kbd,ul,ol,dl,dt,dd,figure,figcaption,table,thead,tbody,tr,details,summary,form,fieldset,legend):not(.hb-pill):not(.hb-pill *):not(.hb-panel *){
       background-color:transparent !important;color:var(--dc-fg) !important;border-color:var(--dc-line) !important}
-    html.hb-declaude body a:not(.hb-panel a){color:var(--dc-link) !important}
+    html.hb-declaude body a:not(.hb-panel a){color:var(--dc-link) !important;text-decoration:underline !important}
+    /* 🃏 LINK-CARDS (a card that IS an <a> with its own background): strip the background too, or the card stays navy
+       under brown text (hedgehog #2, siliconscaffolding.com). No colour here, so links keep --dc-link from the line above. */
+    html.hb-declaude body a:not(.hb-panel a):not(.hb-pill *){background-color:transparent !important;border-color:var(--dc-line) !important}
+    /* 📌 sticky/fixed headers get a SOLID boring background, or text scrolls through them (hedgehog: see-through headers).
+       JS tags them .hb-dc-solid when deClaude turns on (CSS can't select "is sticky"). Doubled class = beats the transparent rule. */
+    html.hb-declaude body .hb-dc-solid.hb-dc-solid:not(.hb-pill):not(.hb-panel):not(.hb-octo){background-color:var(--dc-bg) !important}
+    html.hb-declaude .hb-pill button:focus-visible{outline-color:var(--dc-link)}
     html.hb-declaude .hb-foot{background:var(--dc-foot) !important}
     html.hb-declaude .hb-foot *{color:var(--dc-fg) !important}
     html.hb-declaude .hb-foot a{color:var(--dc-link) !important}
@@ -143,6 +158,7 @@
     if (base) { root.classList.add(base); root.dataset.theme = base; root.style.colorScheme = base; }
     if (base === "dark") root.classList.add("hb-dark");
     if (dc) root.classList.add("hb-declaude");
+    markSolid(dc);
     save(KEY, base); save(DC_KEY, dc ? "1" : null);
     document.querySelectorAll(".hb-theme").forEach(b => {
       const t = b.dataset.theme;
@@ -152,6 +168,16 @@
     if (back) back.hidden = !dc;
     window.dispatchEvent(new CustomEvent("housetheme", { detail: { theme: base, deClaude: dc } }));
     if (octoNow) octopusLeaves();
+  }
+  // 📌 find the page's own sticky/fixed things and tag them so deClaude can give them a solid background
+  function markSolid(on) {
+    document.querySelectorAll(".hb-dc-solid").forEach(n => n.classList.remove("hb-dc-solid"));
+    if (!on || !document.body) return;
+    document.body.querySelectorAll("*").forEach(n => {
+      if (n.closest(".hb-pill,.hb-panel,.hb-octo")) return;
+      const pos = getComputedStyle(n).position;
+      if (pos === "sticky" || pos === "fixed") n.classList.add("hb-dc-solid");
+    });
   }
   // theme: "light" | "dark" | "declaude" (toggle) | "undeclaude"
   function applyTheme(theme, fromClick) {
@@ -224,6 +250,8 @@
       const open = panel.hidden;
       panel.hidden = !open;
       mapBtn.setAttribute("aria-expanded", String(open));
+      // ⌨️ opening the map puts the keyboard IN it (hedgehog: Tab never reached the links; only Shift+Tab, landing on the last)
+      if (open) { const first = panel.querySelector("a"); if (first) first.focus(); }
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) { panel.hidden = true; mapBtn.setAttribute("aria-expanded", "false"); mapBtn.focus(); } });
     const mk = (theme, label, title) => {
@@ -271,7 +299,10 @@
     // try each corner; take the first where nothing fixed/sticky of the page's own sits under the pill
     function coveredCount() {
       const r = pill.getBoundingClientRect();
-      const pts = [[r.left + 6, r.top + r.height / 2], [r.right - 6, r.top + r.height / 2], [r.left + r.width / 2, r.top + 4], [r.left + r.width / 2, r.bottom - 4]];
+      // sample EVERY 8 px across the pill, not 4 points (hedgehog #14: 4 points missed the Clarify card and the
+      // pricing mailto under the folded pill at phone width; her 8 px probe caught both)
+      const pts = [];
+      for (let x = r.left + 2; x <= r.right - 2; x += 8) for (let y = r.top + 2; y <= r.bottom - 2; y += 8) pts.push([x, y]);
       return pts.filter(([x, y]) => document.elementsFromPoint(x, y).some(n => {
         if (n === document.documentElement || n === document.body || n.closest(".hb-pill,.hb-panel,.hb-octo,.hb-foot")) return false;
         // a real control of the page's own under the pill counts as covered too (heartbeat-Ace's QA: the folded dot sat on
