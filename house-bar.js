@@ -49,6 +49,10 @@
       background:#1d1530;color:#f3eefe;border:1px solid #7c5cc4;border-radius:14px;padding:14px 16px;
       font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 6px 24px #0008}
     .hb-panel[hidden]{display:none}
+    /* 🫥 folded pill (Ren 13:02: "should also be collapsible or it'll be annoying"): one small 🗺️, remembered */
+    .hb-pill.hb-folded > :not(.hb-unfold){display:none !important}
+    .hb-pill:not(.hb-folded) > .hb-unfold{display:none !important}
+    .hb-pill.hb-folded{padding:4px}
     .hb-pill.hb-top-left,.hb-pill.hb-top-right,.hb-pill.hb-bottom-right{left:auto;bottom:auto}
     .hb-pill.hb-top-left{top:12px;left:12px} .hb-pill.hb-top-right{top:12px;right:12px} .hb-pill.hb-bottom-right{bottom:12px;right:12px}
     .hb-panel.hb-top-left,.hb-panel.hb-top-right,.hb-panel.hb-bottom-right{left:auto;bottom:auto}
@@ -201,6 +205,21 @@
     comeback.addEventListener("click", () => applyTheme("undeclaude", true));   // keeps your light/dark, brings her home
     const pill = el("div", { class: "hb-pill", role: "toolbar", "aria-label": "House bar" },
       [mapBtn, mk("light", "☀️", "Light"), mk("dark", "🌙", "Dark"), mk("declaude", "🚫🤖", "deClaude: plain, boring, no AI styling"), comeback]);
+    const FOLD_KEY = "houseFolded";
+    const fold = el("button", { type: "button", class: "hb-fold", title: "Fold the bar away", "aria-label": "Fold the house bar", text: "◂" });
+    const unfold = el("button", { type: "button", class: "hb-unfold", title: "Open the house bar", "aria-label": "Open the house bar", text: "🗺️" });
+    function setFolded(f, focus) {
+      pill.classList.toggle("hb-folded", f);
+      if (f) { panel_hide(); }
+      save(FOLD_KEY, f ? "1" : null);
+      if (focus) (f ? unfold : mapBtn).focus();
+    }
+    function panel_hide() { const p = document.getElementById("hb-panel"); if (p) p.hidden = true; mapBtn.setAttribute("aria-expanded", "false"); }
+    fold.addEventListener("click", () => setFolded(true, true));
+    unfold.addEventListener("click", () => setFolded(false, true));
+    pill.appendChild(fold);
+    pill.appendChild(unfold);
+    if (load(FOLD_KEY) === "1") setFolded(true, false);
     document.body.appendChild(pill);
     placeBar(pill, document.getElementById("hb-panel"));
   }
