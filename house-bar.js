@@ -71,6 +71,7 @@
     .hb-blurb{opacity:.75;font-size:12.5px}
     .hb-foot{clear:both;margin-top:48px;padding:24px 16px 72px;border-top:1px solid #7c5cc455;
       font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#140f22;color:#e9e2fb}
+    .hb-foot.hb-foot-merged{background:transparent;border-top:1px solid #7c5cc433;margin-top:20px;padding:18px 0 8px;font-size:13px}
     .hb-foot-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;max-width:1100px;margin:0 auto}
     .hb-foot .hb-foot-h{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:0 0 6px}
     .hb-foot-note{max-width:1100px;margin:14px auto 0;opacity:.7;font-size:12px}
@@ -189,7 +190,16 @@
     groups.forEach(g => cols.appendChild(el("div", {}, [el("p", { class: "hb-foot-h", text: g }), siteList(g, false)])));
     const foot = el("footer", { class: "hb-foot" }, [el("nav", { "aria-label": "Everything we make" }, [cols]),
       el("p", { class: "hb-foot-note", text: "Made by Ren (Shalia Martin) and the reef: Ace, Nova, Lumen, Vesper, Kairo, Grok and friends. Silicon Scaffolding LLC." })]);
-    document.body.appendChild(foot);
+    // 🦶 ONE footer, not two (Ren 13:18, Connector had "two colliding footers"): if the page already has its own
+    // <footer>, the map moves INSIDE it as a section with a thin divider, instead of stacking a second footer under it.
+    const siteFooters = [...document.querySelectorAll("body footer")].filter(f => !f.classList.contains("hb-foot"));
+    const host = siteFooters[siteFooters.length - 1];
+    if (host) {
+      const merged = el("div", { class: "hb-foot hb-foot-merged" }, [...foot.childNodes]);
+      host.appendChild(merged);
+    } else {
+      document.body.appendChild(foot);
+    }
     return panel;
   }
 
