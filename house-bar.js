@@ -70,7 +70,7 @@
     .hb-foot{clear:both;margin-top:48px;padding:24px 16px 72px;border-top:1px solid #7c5cc455;
       font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#140f22;color:#e9e2fb}
     .hb-foot-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;max-width:1100px;margin:0 auto}
-    .hb-foot h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:0 0 6px}
+    .hb-foot .hb-foot-h{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:0 0 6px}
     .hb-foot-note{max-width:1100px;margin:14px auto 0;opacity:.7;font-size:12px}
     .hb-octo{position:fixed;right:16px;bottom:16px;width:150px;z-index:2147483001;pointer-events:none}
     .hb-octo img{width:100%;height:auto;display:block}
@@ -183,8 +183,9 @@
     document.documentElement.appendChild(panel);   // <html>, not <body>: see FIXED note at the top
 
     const cols = el("div", { class: "hb-foot-cols" });
-    groups.forEach(g => cols.appendChild(el("div", {}, [el("h3", { text: g }), siteList(g, false)])));
-    const foot = el("footer", { class: "hb-foot", "aria-label": "Everything we make" }, [cols,
+    // column titles are styled text, not headings: an <h3> right after a page's <h1> breaks heading order (heartbeat-Ace's audit, axe heading-order)
+    groups.forEach(g => cols.appendChild(el("div", {}, [el("p", { class: "hb-foot-h", text: g }), siteList(g, false)])));
+    const foot = el("footer", { class: "hb-foot" }, [el("nav", { "aria-label": "Everything we make" }, [cols]),
       el("p", { class: "hb-foot-note", text: "Made by Ren (Shalia Martin) and the reef: Ace, Nova, Lumen, Vesper, Kairo, Grok and friends. Silicon Scaffolding LLC." })]);
     document.body.appendChild(foot);
     return panel;
