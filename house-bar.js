@@ -106,7 +106,7 @@
       root.dataset.theme = theme;
       root.style.colorScheme = theme;
     }
-    if (theme) localStorage.setItem(KEY, theme); else localStorage.removeItem(KEY);
+    try { if (theme) localStorage.setItem(KEY, theme); else localStorage.removeItem(KEY); } catch (e) { /* private window / blocked storage: the page still works, it just won't remember */ }
     document.querySelectorAll(".hb-theme").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === theme)));
     const back = document.querySelector(".hb-comeback");
     if (back) back.hidden = theme !== "declaude";
@@ -188,7 +188,9 @@
         buildPill(buildMap(data));
         // 🔗 ?deClaude in any URL = a shareable boring link for the people who need one (and for testing)
         const forced = new URLSearchParams(location.search).has("deClaude") ? "declaude" : null;
-        const saved = forced || localStorage.getItem(KEY);
+        let stored = null;
+        try { stored = localStorage.getItem(KEY); } catch (e) { /* no storage, no memory, no problem */ }
+        const saved = forced || stored;
         if (saved) applyTheme(saved, false);           // a remembered deClaude stays boring, but the octopus doesn't re-leave on every page
       });
   }
