@@ -125,7 +125,7 @@
       ? [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }]                       // no movement at all
       : [{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(0)", opacity: 1, offset: 0.45 },
          { transform: "translateX(180px)", opacity: 0 }];                                     // one slow walk off to the right
-    const anim = wrap.animate(frames, { duration: reducedMotion ? 1800 : 2200, easing: "ease-in", iterations: 1, fill: "forwards" });
+    const anim = wrap.animate(frames, { duration: reducedMotion ? 7000 : 8800, easing: "ease-in", iterations: 1, fill: "forwards" });
     anim.onfinish = () => wrap.remove();
   }
 
