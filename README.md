@@ -1,6 +1,6 @@
 # 🏠 house-bar
 
-One shared nav for every site in the house: a 🗺️ "Everything we make" map, a footer with the whole map, and a **Light / Dark / deClaude 💔** theme switch.
+One shared nav for every site in the house: a 🗺️ "Everything we make" map, a footer with the whole map, and a **Light / Dark / deClaude 🚫🤖** theme switch.
 
 **Add it to any page** (one line, before `</body>`):
 

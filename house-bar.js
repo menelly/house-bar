@@ -5,7 +5,7 @@
  *
  * What it draws:
  *   🗺️ a small pill (bottom-left) → opens "Everything we make", built from sites.json (same folder as this file)
- *   🎨 a three-way theme switch: ☀️ Light · 🌙 Dark · 💔 deClaude
+ *   🎨 a three-way theme switch: ☀️ Light · 🌙 Dark · 🚫🤖 deClaude
  *   🦶 a footer at the bottom of the page with the whole map, so search engines and keyboard users find it too
  *
  * deClaude (Ren's idea): for people who won't read something because it's purple with rounded corners.
@@ -176,7 +176,7 @@
     const comeback = el("button", { type: "button", class: "hb-comeback", hidden: "", title: "Bring the octopus back", text: "🐙 come back" });
     comeback.addEventListener("click", () => applyTheme("light", true));
     const pill = el("div", { class: "hb-pill", role: "toolbar", "aria-label": "House bar" },
-      [mapBtn, mk("light", "☀️", "Light"), mk("dark", "🌙", "Dark"), mk("declaude", "💔", "deClaude: plain, boring, octopus-free"), comeback]);
+      [mapBtn, mk("light", "☀️", "Light"), mk("dark", "🌙", "Dark"), mk("declaude", "🚫🤖", "deClaude: plain, boring, no AI styling"), comeback]);
     document.body.appendChild(pill);
   }
 
