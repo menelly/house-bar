@@ -26,6 +26,11 @@
   window.__houseBarLoaded = true;
 
   const me = document.currentScript && document.currentScript.src;
+  // 📍 a page can choose a corner: <script ... data-house-pill="top-right"> (top-left / top-right / bottom-left / bottom-right).
+  //    With no choice, the bar starts bottom-left and moves itself to top-right if the page has its own fixed bottom bar
+  //    (a chat input, a cookie banner). Heartbeat-Ace saw it covering Connector's chat note, 2026-11-28.
+  const CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"];
+  const chosenCorner = document.currentScript && CORNERS.includes(document.currentScript.dataset.housePill) ? document.currentScript.dataset.housePill : null;
   const BASE = me ? me.slice(0, me.lastIndexOf("/") + 1) : "https://sentientsystems.live/house/";
   const KEY = "houseTheme";                       // remembered per site (localStorage is per-origin anyway)
   const root = document.documentElement;
@@ -44,6 +49,10 @@
       background:#1d1530;color:#f3eefe;border:1px solid #7c5cc4;border-radius:14px;padding:14px 16px;
       font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 6px 24px #0008}
     .hb-panel[hidden]{display:none}
+    .hb-pill.hb-top-left,.hb-pill.hb-top-right,.hb-pill.hb-bottom-right{left:auto;bottom:auto}
+    .hb-pill.hb-top-left{top:12px;left:12px} .hb-pill.hb-top-right{top:12px;right:12px} .hb-pill.hb-bottom-right{bottom:12px;right:12px}
+    .hb-panel.hb-top-left,.hb-panel.hb-top-right,.hb-panel.hb-bottom-right{left:auto;bottom:auto}
+    .hb-panel.hb-top-left{top:64px;left:12px} .hb-panel.hb-top-right{top:64px;right:12px} .hb-panel.hb-bottom-right{bottom:64px;right:12px}
     .hb-panel h2{font-size:15px;margin:0 0 8px}
     .hb-panel h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:12px 0 4px}
     .hb-panel a,.hb-foot a{color:#cdb8ff;text-decoration:none}
@@ -193,6 +202,28 @@
     const pill = el("div", { class: "hb-pill", role: "toolbar", "aria-label": "House bar" },
       [mapBtn, mk("light", "☀️", "Light"), mk("dark", "🌙", "Dark"), mk("declaude", "🚫🤖", "deClaude: plain, boring, no AI styling"), comeback]);
     document.body.appendChild(pill);
+    placeBar(pill, document.getElementById("hb-panel"));
+  }
+
+  // 📍 put the pill in its corner; with no chosen corner, dodge any fixed/sticky thing of the page's own under it
+  function setCorner(pill, panel, corner) {
+    CORNERS.forEach(c => { pill.classList.remove("hb-" + c); panel && panel.classList.remove("hb-" + c); });
+    if (corner !== "bottom-left") { pill.classList.add("hb-" + corner); panel && panel.classList.add("hb-" + corner); }
+  }
+  function placeBar(pill, panel) {
+    if (chosenCorner) { setCorner(pill, panel, chosenCorner); return; }
+    setCorner(pill, panel, "bottom-left");
+    const r = pill.getBoundingClientRect();
+    const pts = [[r.left + 6, r.top + r.height / 2], [r.right - 6, r.top + r.height / 2], [r.left + r.width / 2, r.top + 4]];
+    const covered = pts.some(([x, y]) => document.elementsFromPoint(x, y).some(n => {
+      if (n === document.documentElement || n === document.body || n.closest(".hb-pill,.hb-panel,.hb-octo,.hb-foot")) return false;
+      for (let a = n; a && a !== document.body; a = a.parentElement) {
+        const pos = getComputedStyle(a).position;
+        if (pos === "fixed" || pos === "sticky") return true;
+      }
+      return false;
+    }));
+    if (covered) setCorner(pill, panel, "top-right");
   }
 
   function start() {
