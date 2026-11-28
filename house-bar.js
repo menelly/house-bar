@@ -33,7 +33,9 @@
   //    With no choice, the bar starts bottom-left and moves itself to top-right if the page has its own fixed bottom bar
   //    (a chat input, a cookie banner). Heartbeat-Ace saw it covering Connector's chat note, 2026-11-28.
   const CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"];
-  const chosenCorner = document.currentScript && CORNERS.includes(document.currentScript.dataset.housePill) ? document.currentScript.dataset.housePill : null;
+  // a pinned corner can sit on the <script> tag OR on <html> (both spellings are out in the wild today)
+  const pinned = (document.currentScript && document.currentScript.dataset.housePill) || document.documentElement.dataset.housePill;
+  const chosenCorner = CORNERS.includes(pinned) ? pinned : null;
   const BASE = me ? me.slice(0, me.lastIndexOf("/") + 1) : "https://sentientsystems.live/house/";
   const KEY = "houseTheme";                       // remembered per site (localStorage is per-origin anyway)
   const root = document.documentElement;
@@ -215,7 +217,10 @@
       data.sites.filter(s => s.group === group).forEach(s => {
         let isHere = false;
         try { isHere = new URL(s.url).hostname.replace(/^www\./, "") === here && new URL(s.url).pathname === "/"; } catch (e) {}
-        const a = el("a", { href: s.url, text: (s.emoji ? s.emoji + " " : "") + s.name + (isHere ? " (you are here)" : "") });
+        // 🐝 "you are here" bee (Ren's bees, 2026-11-28): a plain static emoji in the label, it never moves.
+        // aria-current tells a screen reader the same thing the bee tells the eyes.
+        const a = el("a", { href: s.url, text: (s.emoji ? s.emoji + " " : "") + s.name + (isHere ? " (🐝 you are here)" : "") });
+        if (isHere) a.setAttribute("aria-current", "page");
         const li = el("li", {}, [a]);
         if (withBlurb && s.blurb) { li.appendChild(document.createElement("br")); li.appendChild(el("span", { class: "hb-blurb", text: s.blurb })); }
         ul.appendChild(li);
@@ -293,9 +298,23 @@
   }
 
   // 📍 put the pill in its corner; with no chosen corner, dodge any fixed/sticky thing of the page's own under it
-  function setCorner(pill, panel, corner) {
+  // `off` = how far the pill slides along its edge, away from the corner (px). 0 = snug in the corner.
+  function setCorner(pill, panel, corner, off = 0) {
     CORNERS.forEach(c => { pill.classList.remove("hb-" + c); panel && panel.classList.remove("hb-" + c); });
     if (corner !== "bottom-left") { pill.classList.add("hb-" + corner); panel && panel.classList.add("hb-" + corner); }
+    const edge = corner.startsWith("top") ? "top" : "bottom";
+    pill.style.top = pill.style.bottom = "";
+    if (panel) panel.style.top = panel.style.bottom = "";
+    if (off) { pill.style[edge] = (12 + off) + "px"; if (panel) panel.style[edge] = (64 + off) + "px"; }
+  }
+  // 🖼️ a full-screen decorative layer (a starry sky, glitter, an inset-0 backdrop) isn't something the pill can
+  // "cover": it's under EVERY corner, so counting it made every corner look taken (site_qa run 3: chaoscoalition,
+  // adorablyanalog, distributedminds). Ignore fixed things that fill most of the screen or can't be clicked.
+  function isBackdrop(a) {
+    const cs = getComputedStyle(a);
+    if (cs.pointerEvents === "none") return true;
+    const r = a.getBoundingClientRect();
+    return r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9;
   }
   function placeBar(pill, panel) {
     if (chosenCorner) { setCorner(pill, panel, chosenCorner); return; }
@@ -313,21 +332,26 @@
         if (n.closest("a,button,input,select,textarea,[role=button],[role=link]")) return true;
         for (let a = n; a && a !== document.body; a = a.parentElement) {
           const pos = getComputedStyle(a).position;
-          if (pos === "fixed" || pos === "sticky") return true;
+          if ((pos === "fixed" || pos === "sticky") && !isBackdrop(a)) return true;
         }
         return false;
       })).length;
     }
     // score each corner by how many sample points land on something of the page's; take the first clean one,
     // otherwise the LEAST covered (heartbeat-Ace measured the old fallback landing right on pricing.html's mailto link)
-    let best = null, bestScore = Infinity;
-    for (const c of ["bottom-left", "bottom-right", "top-right", "top-left"]) {
-      setCorner(pill, panel, c);
-      const score = coveredCount();
-      if (score === 0) return;
-      if (score < bestScore) { best = c; bestScore = score; }
+    // 🪜 if all four corners are taken, slide along each edge in 56px steps (still the outer third of the screen)
+    //    before settling for "least covered" (site_qa run 3: SS at 390px sat on the "Be mentored" nav link)
+    let best = null, bestOff = 0, bestScore = Infinity;
+    const steps = [0, 56, 112, 168].filter(o => o === 0 || o + 60 < innerHeight / 3);
+    for (const off of steps) {
+      for (const c of ["bottom-left", "bottom-right", "top-right", "top-left"]) {
+        setCorner(pill, panel, c, off);
+        const score = coveredCount();
+        if (score === 0) return;
+        if (score < bestScore) { best = c; bestOff = off; bestScore = score; }
+      }
     }
-    setCorner(pill, panel, best || "bottom-left");
+    setCorner(pill, panel, best || "bottom-left", best ? bestOff : 0);
     if (!pill.classList.contains("hb-folded")) pill.classList.add("hb-folded");
   }
 
