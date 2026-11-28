@@ -56,6 +56,8 @@
     .hb-pill.hb-folded > :not(.hb-unfold){display:none !important}
     .hb-pill:not(.hb-folded) > .hb-unfold{display:none !important}
     .hb-pill.hb-folded{padding:4px}
+    /* room at the bottom so the last thing on any page can always scroll clear of the pill */
+    html.hb-has-bar body{padding-bottom:max(64px, env(safe-area-inset-bottom))}
     .hb-pill.hb-top-left,.hb-pill.hb-top-right,.hb-pill.hb-bottom-right{left:auto;bottom:auto}
     .hb-pill.hb-top-left{top:12px;left:12px} .hb-pill.hb-top-right{top:12px;right:12px} .hb-pill.hb-bottom-right{bottom:12px;right:12px}
     .hb-panel.hb-top-left,.hb-panel.hb-top-right,.hb-panel.hb-bottom-right{left:auto;bottom:auto}
@@ -215,7 +217,7 @@
     function setFolded(f, focus) {
       pill.classList.toggle("hb-folded", f);
       if (f) { panel_hide(); }
-      save(FOLD_KEY, f ? "1" : null);
+      save(FOLD_KEY, f ? "1" : "0");
       if (focus) (f ? unfold : mapBtn).focus();
     }
     function panel_hide() { const p = document.getElementById("hb-panel"); if (p) p.hidden = true; mapBtn.setAttribute("aria-expanded", "false"); }
@@ -223,7 +225,10 @@
     unfold.addEventListener("click", () => setFolded(false, true));
     pill.appendChild(fold);
     pill.appendChild(unfold);
-    if (load(FOLD_KEY) === "1") setFolded(true, false);
+    // starts FOLDED (one small 🗺️) unless this visitor opened it before: at full size it sat on real buttons
+    // at first load (Clarify/Play doors, Kairo's card), per heartbeat-Ace's all-sites audit, run 2.
+    if (load(FOLD_KEY) !== "0") setFolded(true, false);
+    root.classList.add("hb-has-bar");
     document.documentElement.appendChild(pill);    // <html>, not <body>: see FIXED note at the top
     placeBar(pill, document.getElementById("hb-panel"));
   }
