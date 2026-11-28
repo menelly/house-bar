@@ -270,6 +270,9 @@
       const pts = [[r.left + 6, r.top + r.height / 2], [r.right - 6, r.top + r.height / 2], [r.left + r.width / 2, r.top + 4], [r.left + r.width / 2, r.bottom - 4]];
       return pts.some(([x, y]) => document.elementsFromPoint(x, y).some(n => {
         if (n === document.documentElement || n === document.body || n.closest(".hb-pill,.hb-panel,.hb-octo,.hb-foot")) return false;
+        // a real control of the page's own under the pill counts as covered too (heartbeat-Ace's QA: the folded dot sat on
+        // pricing.html's scholarship mailto link at phone width)
+        if (n.closest("a,button,input,select,textarea,[role=button],[role=link]")) return true;
         for (let a = n; a && a !== document.body; a = a.parentElement) {
           const pos = getComputedStyle(a).position;
           if (pos === "fixed" || pos === "sticky") return true;
