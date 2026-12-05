@@ -315,20 +315,25 @@
     const FOLD_KEY = "houseFolded";
     const fold = el("button", { type: "button", class: "hb-fold", title: "Fold the bar away", "aria-label": "Fold the house bar", text: "◂" });
     const unfold = el("button", { type: "button", class: "hb-unfold", title: "Open the house bar", "aria-label": "Open the house bar", text: "🗺️" });
-    function setFolded(f, focus) {
+    // 🍪 `remember` is true ONLY when the visitor pressed a button (CHA-836, 2026-12-05). The bar starts folded
+    //    for everyone, and it used to SAVE that default into the visitor's browser on their very first page,
+    //    before they had touched anything. Nothing needs remembering until someone makes a choice, so now
+    //    nothing is written until they do. Everything this bar keeps in the browser is something the
+    //    visitor chose: light or dark, deClaude, and folded or open.
+    function setFolded(f, focus, remember) {
       pill.classList.toggle("hb-folded", f);
       if (f) { panel_hide(); }
-      save(FOLD_KEY, f ? "1" : "0");
+      if (remember) save(FOLD_KEY, f ? "1" : "0");
       if (focus) (f ? unfold : mapBtn).focus();
     }
     function panel_hide() { const p = document.getElementById("hb-panel"); if (p) p.hidden = true; mapBtn.setAttribute("aria-expanded", "false"); }
-    fold.addEventListener("click", () => setFolded(true, true));
-    unfold.addEventListener("click", () => setFolded(false, true));
+    fold.addEventListener("click", () => setFolded(true, true, true));
+    unfold.addEventListener("click", () => setFolded(false, true, true));
     pill.appendChild(fold);
     pill.appendChild(unfold);
     // starts FOLDED (one small 🗺️) unless this visitor opened it before: at full size it sat on real buttons
     // at first load (Clarify/Play doors, Kairo's card), per heartbeat-Ace's all-sites audit, run 2.
-    if (load(FOLD_KEY) !== "0") setFolded(true, false);
+    if (load(FOLD_KEY) !== "0") setFolded(true, false, false);   // the default: shown folded, NOT saved
     root.classList.add("hb-has-bar");
     document.documentElement.appendChild(pill);    // <html>, not <body>: see FIXED note at the top
     placeBar(pill, document.getElementById("hb-panel"));
