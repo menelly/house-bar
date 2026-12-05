@@ -113,6 +113,7 @@
        JS tags them .hb-dc-solid when deClaude turns on (CSS can't select "is sticky"). Doubled class = beats the transparent rule. */
     html.hb-declaude body .hb-dc-solid.hb-dc-solid:not(.hb-pill):not(.hb-panel):not(.hb-octo){background-color:var(--dc-bg) !important}
     html.hb-declaude .hb-pill button:focus-visible{outline-color:var(--dc-link)}
+    html.hb-declaude .hb-emo{display:none !important}   /* 🚫😀 emoji hidden in deClaude (and from screen readers) */
     html.hb-declaude .hb-foot{background:var(--dc-foot) !important}
     html.hb-declaude .hb-foot *{color:var(--dc-fg) !important}
     html.hb-declaude .hb-foot a{color:var(--dc-link) !important}
@@ -164,6 +165,7 @@
     if (base === "dark") root.classList.add("hb-dark");
     if (dc) root.classList.add("hb-declaude");
     markSolid(dc);
+    if (dc) wrapEmoji();
     save(KEY, base); save(DC_KEY, dc ? "1" : null);
     document.querySelectorAll(".hb-theme").forEach(b => {
       const t = b.dataset.theme;
@@ -173,6 +175,45 @@
     if (back) back.hidden = !dc;
     window.dispatchEvent(new CustomEvent("housetheme", { detail: { theme: base, deClaude: dc } }));
     if (octoNow) octopusLeaves();
+  }
+  // 🚫😀 deClaude hides EMOJI too (Ren 2026-12-03 09:19: "as much as it's a joke it is also accessibility").
+  // Screen readers read every emoji's full name aloud ("face with tears of joy"), and for some readers they're
+  // visual noise. So in deClaude each emoji in the page's text gets wrapped in <span class="hb-emo">, and CSS hides
+  // it (display:none also hides it from screen readers). Turning deClaude off just shows them again: nothing is
+  // deleted. © ® ™ and plain arrows are NOT emoji here: a copyright line must survive boring mode. The bar's own buttons and the octopus keep theirs (they're the controls). Runs on switch-on, and
+  // again for content that appears later while deClaude is on.
+  const EMOJI_RE = /(?![©®™↔-↙↩↪])\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*|[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]️?⃣/gu;
+  function wrapEmoji(scope) {
+    const top = scope || document.body;
+    if (!top) return;
+    const walker = document.createTreeWalker(top, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        const p = n.parentElement;
+        if (!p || p.closest(".hb-pill,.hb-panel,.hb-octo,.hb-emo,script,style,textarea,input,code,pre")) return NodeFilter.FILTER_REJECT;
+        EMOJI_RE.lastIndex = 0;
+        return EMOJI_RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    const hits = [];
+    while (walker.nextNode()) hits.push(walker.currentNode);
+    hits.forEach(n => {
+      const frag = document.createDocumentFragment();
+      let last = 0, m; const s = n.nodeValue;
+      EMOJI_RE.lastIndex = 0;
+      while ((m = EMOJI_RE.exec(s))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+        const sp = document.createElement("span"); sp.className = "hb-emo"; sp.textContent = m[0];
+        frag.appendChild(sp); last = m.index + m[0].length;
+      }
+      if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+  if ("MutationObserver" in window) {
+    new MutationObserver(muts => {
+      if (!root.classList.contains("hb-declaude")) return;
+      muts.forEach(mu => mu.addedNodes.forEach(nd => { if (nd.nodeType === 1 && !nd.closest(".hb-pill,.hb-panel,.hb-octo")) wrapEmoji(nd); }));
+    }).observe(document.documentElement, { childList: true, subtree: true });
   }
   // 📌 find the page's own sticky/fixed things and tag them so deClaude can give them a solid background
   function markSolid(on) {
