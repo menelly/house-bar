@@ -101,6 +101,7 @@
       font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif !important;
       border-radius:0 !important;box-shadow:none !important;text-shadow:none !important;
       background-image:none !important;animation:none !important;transition:none !important;
+      -webkit-text-fill-color:currentColor !important; /* 🌈➡️🟫 gradient headlines were "fill: transparent" + a gradient; strip the gradient and the words vanished ("Now you can too." on Command, Ren 12-13) */
       font-variant-emoji:text}
     html.hb-declaude body :is(div,section,article,header,footer,main,nav,aside,li,td,th,p,span,h1,h2,h3,h4,h5,h6,blockquote,pre,code,button,label,input,textarea,select,
         b,strong,em,i,small,mark,time,cite,q,abbr,sub,sup,kbd,ul,ol,dl,dt,dd,figure,figcaption,table,thead,tbody,tr,details,summary,form,fieldset,legend):not(.hb-pill):not(.hb-pill *):not(.hb-panel *){
